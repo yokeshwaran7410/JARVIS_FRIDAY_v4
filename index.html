@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="jarvis">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S / F.R.I.D.A.Y — Elite AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- BOOT OVERLAY -->
+    <div class="boot-overlay" id="bootOverlay">
+        <div class="boot-content">
+            <div class="boot-reactor" id="bootReactor">
+                <div class="boot-reactor-ring boot-ring-1"></div>
+                <div class="boot-reactor-ring boot-ring-2"></div>
+                <div class="boot-reactor-ring boot-ring-3"></div>
+                <div class="boot-reactor-core"></div>
+            </div>
+            <div class="boot-terminal" id="bootTerminal">
+                <div class="boot-line" data-delay="400">JARVIS / FRIDAY KERNEL v4.2 — LOADING...</div>
+                <div class="boot-line" data-delay="800">├── Voice Engine .............. <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="1200">├── Dual-Mode System .......... <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="1600">├── Clap Detector ............. <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="2000">├── App Index ................. <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="2400">├── NLP Parser ................ <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="2800">├── Command Router ............ <span class="boot-ok">OK</span></div>
+                <div class="boot-line" data-delay="3200">└── HUD Interface ............. <span class="boot-ok">OK</span></div>
+                <div class="boot-line boot-final" data-delay="3800">ALL SYSTEMS ONLINE. AWAITING COMMAND, SIR.</div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="particleCanvas"></canvas>
+    <div class="scanlines"></div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="confirm-overlay" id="confirmOverlay" style="display:none;">
+        <div class="confirm-modal">
+            <div class="confirm-icon">⚠</div>
+            <div class="confirm-title">CONFIRM ACTION</div>
+            <div class="confirm-message" id="confirmMessage">Are you sure?</div>
+            <div class="confirm-actions">
+                <button class="confirm-btn confirm-yes" id="confirmYes"><span>CONFIRM</span></button>
+                <button class="confirm-btn confirm-no" id="confirmNo"><span>CANCEL</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HUD -->
+    <div class="hud-container" id="hudContainer">
+
+        <!-- Top Status Bar -->
+        <header class="status-bar">
+            <div class="status-item">
+                <span class="status-icon">⏱</span>
+                <span class="status-value" id="timeValue">--:-- --</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">📅</span>
+                <span class="status-value" id="dateValue">--- --- --</span>
+            </div>
+            <div class="mode-switch" id="modeSwitch" title="Click to switch mode (Ctrl+M)">
+                <div class="mode-indicator"></div>
+                <span class="mode-label" id="modeLabel">JARVIS</span>
+            </div>
+            <div class="jarvis-title">
+                <span class="title-glow" id="titleGlow">J.A.R.V.I.S</span>
+                <span class="title-version">v4.2</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">⚡</span>
+                <span class="status-label">CPU</span>
+                <span class="status-value" id="cpuValue">--%</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">🧠</span>
+                <span class="status-label">RAM</span>
+                <span class="status-value" id="ramValue">--%</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon" id="batteryIcon">🔋</span>
+                <span class="status-label">BAT</span>
+                <span class="status-value" id="batteryValue">--%</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Left Panel -->
+            <section class="left-panel">
+
+                <!-- Arc Reactor -->
+                <div class="arc-reactor-container" id="arcReactor">
+                    <div class="reactor-ring reactor-ring-outer"></div>
+                    <div class="reactor-ring reactor-ring-middle"></div>
+                    <div class="reactor-ring reactor-ring-inner"></div>
+                    <div class="reactor-core"></div>
+                    <div class="reactor-pulse"></div>
+                    <div class="reactor-segments">
+                        <div class="segment" style="--i:0"></div>
+                        <div class="segment" style="--i:1"></div>
+                        <div class="segment" style="--i:2"></div>
+                        <div class="segment" style="--i:3"></div>
+                        <div class="segment" style="--i:4"></div>
+                        <div class="segment" style="--i:5"></div>
+                        <div class="segment" style="--i:6"></div>
+                        <div class="segment" style="--i:7"></div>
+                    </div>
+                </div>
+
+                <!-- Voice Status -->
+                <div class="voice-status" id="voiceStatus">
+                    <div class="voice-indicator">
+                        <div class="voice-wave">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <span class="voice-label" id="voiceLabel">STANDBY</span>
+                </div>
+
+                <!-- Voice Toggle -->
+                <button class="voice-toggle" id="voiceToggle" title="Toggle Voice Recognition">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </button>
+
+                <!-- ══════════════════════════════════
+                     CLAP DETECTOR UI  ← NEW
+                     ══════════════════════════════════ -->
+                <div class="clap-detector" id="clapDetector">
+                    <!-- Animated ring that pulses on clap -->
+                    <div class="clap-ring clap-ready" id="clapRing">
+                        <div class="clap-ring-inner">
+                            <!-- Countdown number shown during listen window -->
+                            <span class="clap-countdown" id="listenCountdown"></span>
+                            <!-- Hand icon -->
+                            <span class="clap-icon">👏</span>
+                        </div>
+                        <!-- Three orbiting dots around the ring -->
+                        <div class="clap-orbit clap-orbit-1"></div>
+                        <div class="clap-orbit clap-orbit-2"></div>
+                        <div class="clap-orbit clap-orbit-3"></div>
+                    </div>
+                    <span class="clap-status" id="clapStatus">CLAP TO WAKE</span>
+                    <span class="clap-hint"   id="clapHint">Clap → "Wake up Jarvis"</span>
+                </div>
+
+            </section>
+
+            <!-- Center Panel -->
+            <section class="center-panel">
+                <div class="command-section">
+                    <div class="command-input-wrapper" id="commandWrapper">
+                        <div class="hud-bracket hud-bracket-tl"></div>
+                        <div class="hud-bracket hud-bracket-tr"></div>
+                        <div class="hud-bracket hud-bracket-bl"></div>
+                        <div class="hud-bracket hud-bracket-br"></div>
+                        <span class="command-prefix">❯</span>
+                        <input type="text" id="commandInput" placeholder="Type a command or say 'Jarvis'..." autocomplete="off" spellcheck="false">
+                        <span class="kbd-hint" title="Press / to focus">/</span>
+                        <button class="command-send" id="commandSend" title="Send Command">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="log-section">
+                    <div class="log-header">
+                        <span class="log-title">SYSTEM LOG</span>
+                        <button class="log-clear" id="logClear">CLEAR</button>
+                    </div>
+                    <div class="log-content" id="logContent">
+                        <div class="log-entry log-system">
+                            <span class="log-time" id="bootTime"></span>
+                            <span class="log-text"><strong>SYSTEM:</strong> J.A.R.V.I.S / F.R.I.D.A.Y v4.2 — Clap Detection Online.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel -->
+            <section class="right-panel">
+                <div class="panel-header"><span>QUICK ACCESS</span></div>
+                <div class="quick-actions">
+                    <button class="action-btn" data-command="open chrome">
+                        <span class="action-icon">🌐</span><span class="action-label">Chrome</span>
+                    </button>
+                    <button class="action-btn" data-command="take screenshot">
+                        <span class="action-icon">📸</span><span class="action-label">Screenshot</span>
+                    </button>
+                    <button class="action-btn" data-command="open file manager">
+                        <span class="action-icon">📁</span><span class="action-label">Files</span>
+                    </button>
+                    <button class="action-btn" data-command="open notepad">
+                        <span class="action-icon">📝</span><span class="action-label">Notepad</span>
+                    </button>
+                    <button class="action-btn" data-command="open calculator">
+                        <span class="action-icon">🔢</span><span class="action-label">Calculator</span>
+                    </button>
+                    <button class="action-btn" data-command="open settings">
+                        <span class="action-icon">⚙️</span><span class="action-label">Settings</span>
+                    </button>
+                    <button class="action-btn" data-command="open vscode">
+                        <span class="action-icon">💻</span><span class="action-label">VS Code</span>
+                    </button>
+                    <button class="action-btn" data-command="battery status">
+                        <span class="action-icon">🔋</span><span class="action-label">Battery</span>
+                    </button>
+                    <button class="action-btn" data-command="volume up">
+                        <span class="action-icon">🔊</span><span class="action-label">Vol +</span>
+                    </button>
+                    <button class="action-btn" data-command="volume down">
+                        <span class="action-icon">🔉</span><span class="action-label">Vol -</span>
+                    </button>
+                    <button class="action-btn" data-command="open task manager">
+                        <span class="action-icon">📊</span><span class="action-label">Tasks</span>
+                    </button>
+                    <button class="action-btn action-btn-danger" data-command="lock pc">
+                        <span class="action-icon">🔒</span><span class="action-label">Lock</span>
+                    </button>
+                </div>
+
+                <div class="timer-display" id="timerDisplay" style="display:none;">
+                    <span class="timer-label" id="timerLabel">TIMER</span>
+                    <span class="timer-value" id="timerValue">00:00</span>
+                    <button class="timer-stop" id="timerStop">STOP</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Bar -->
+        <footer class="bottom-bar">
+            <div class="bottom-left">
+                <span class="system-tag">SYSTEM v4.2</span>
+                <span class="divider">|</span>
+                <span class="connection-status" id="connectionStatus">● CONNECTED</span>
+            </div>
+            <div class="bottom-center">
+                <span class="wake-word-hint">
+                    👏 Clap → say <strong id="wakeWordText">"Wake up Jarvis"</strong>
+                    &nbsp;|&nbsp;
+                    Or say <strong>"Jarvis [command]"</strong> directly
+                </span>
+            </div>
+            <div class="bottom-right">
+                <span id="uptimeDisplay">UPTIME: 00:00:00</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
